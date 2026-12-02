@@ -2,20 +2,23 @@
 
 为示波采样链路设计数字触发逻辑，从有效样本中识别完整的正脉冲，只有脉宽落在设定窗口才输出单周期触发。支持采样使能间断、可调窗口和测量途中撤防。
 
-## 系统源码
+## 仿真脉宽恰好落在窗口边界时的触发
 
-系统采用 [RedPitaya-FPGA](https://github.com/RedPitaya/RedPitaya-FPGA/tree/728a4f37e9c0a9b5ba1d9b7a0d44c38bbd2dc674) 的源码快照，点击下列目录或文件即可查看实现。
+运行环境为 Icarus Verilog 和 vvp。
 
-- [板卡采集工程](prj)
-- [采样与信号处理](rtl)
-- [板级设计](brd)
-- [仿真](tbn)
+```sh
+cd project-extensions/fpga-triggered-scope
+sh run.sh
+```
 
-[原工程构建与运行说明](README.upstream.md)
+Icarus 仿真逐拍核对 128 个时钟。窗口设为 3 至 5 点时，3、5 点触发，2、6 点被过滤。4 位计数器的上下限都设为 15 点时，15 点触发，16 点因溢出被过滤。
 
-## 本仓库扩展
+## 实现与文档
 
-**[查看核心源码 · `pulse_width_trigger.sv`](project-extensions/fpga-triggered-scope/pulse_width_trigger.sv)**
+- [查看核心源码 · pulse_width_trigger.sv](project-extensions/fpga-triggered-scope/pulse_width_trigger.sv)
+- [板卡采集工程](prj) · [采样与信号处理](rtl) · [板级设计](brd) · [仿真](tbn)
+- [接口、输入格式与示例](project-extensions/fpga-triggered-scope/IMPLEMENTATION.md)
 
-[扩展说明、输入样例及运行步骤](project-extensions/fpga-triggered-scope/README.md)。运行其中命令前，将当前目录切换到 `project-extensions/fpga-triggered-scope`。
+## 开源组件与许可
 
+Red Pitaya FPGA 提供示波采样与 FPGA 板级工程。 [Red Pitaya FPGA 固定版本](https://github.com/RedPitaya/RedPitaya-FPGA/tree/728a4f37e9c0a9b5ba1d9b7a0d44c38bbd2dc674) · [构建文档](README.upstream.md) · [许可说明](LICENSE)
