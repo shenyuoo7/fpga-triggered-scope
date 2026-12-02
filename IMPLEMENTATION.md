@@ -15,7 +15,7 @@ appearing to fit a widened window. Reset and disarm clear partial pulses.
 Keep the thresholds stable during an armed capture. A zero minimum or an
 inverted window disables triggering.
 
-Run `sh portfolio/run.sh` with Icarus Verilog. The self-checking test covers
+Run `sh run.sh` with Icarus Verilog. The self-checking test covers
 both inclusive limits, long pulses, exact counter capacity, sample gaps,
 reset and disarm. Trigger selection, ring-buffer address alignment,
 software register programming, Vivado timing and physical loopback remain
