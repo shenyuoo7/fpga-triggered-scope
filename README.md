@@ -17,8 +17,4 @@ Icarus 仿真逐拍核对 128 个时钟。窗口设为 3 至 5 点时，3、5 �
 
 - [查看核心源码 · pulse_width_trigger.sv](project-extensions/fpga-triggered-scope/pulse_width_trigger.sv)
 - [板卡采集工程](prj) · [采样与信号处理](rtl) · [板级设计](brd) · [仿真](tbn)
-- [接口、输入格式与示例](project-extensions/fpga-triggered-scope/IMPLEMENTATION.md)
-
-## 开源组件与许可
-
-Red Pitaya FPGA 提供示波采样与 FPGA 板级工程。 [Red Pitaya FPGA 固定版本](https://github.com/RedPitaya/RedPitaya-FPGA/tree/728a4f37e9c0a9b5ba1d9b7a0d44c38bbd2dc674) · [构建文档](README.upstream.md) · [许可说明](LICENSE)
+- [接口、输入格式与示例](project-extensions/fpga-triggered-scope/IMPLEMENTATION.md) · [Red Pitaya FPGA 工程文档](README.upstream.md)
