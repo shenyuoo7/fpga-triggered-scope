@@ -1,20 +1,25 @@
-# Red Pitaya 示波采样脉宽窗口触发系统
+# Red Pitaya 双通道示波采样与正脉宽窗口触发
 
-为示波采样链路设计数字触发逻辑，从有效样本中识别完整的正脉冲，只有脉宽落在设定窗口才输出单周期触发。支持采样使能间断、可调窗口和测量途中撤防。
+Red Pitaya 的 v0.94 示波器工程对 A、B 两路 ADC 输入滤波、抽取并写入采样缓冲，在触发时保存写指针，用于定位触发前后的波形。这里提供可接在某一通道电平判定之后的脉宽触发模块。它在 ADC 时钟域接收 `level` 和对应的 `sample_valid`，按有效采样点计数，在确认完整正脉冲结束的那一拍给出触发。
 
-## 仿真脉宽恰好落在窗口边界时的触发
+## 只计入有效样本
 
-运行环境为 Icarus Verilog 和 vvp。
+设脉宽窗口为 3 至 5 点，布防后先采到低电平，后续激励如下。无效拍即使输入为低，也不会打断脉冲。
+
+| 连续六个时钟 | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `sample_valid` | 1 | 0 | 1 | 0 | 1 | 1 |
+| `level` | 高 | 低 | 高 | 低 | 高 | 低 |
+| `trigger` | 0 | 0 | 0 | 0 | 0 | 1 |
+
+第六拍是第一个有效的低样本，之前累计三个有效高点，恰好命中下限。撤防或复位清除未结束的测量，重新布防后先等有效低点，防止将半个脉冲误报为完整事件。计数达到最大值后若继续收到高样本，独立的溢出标志会禁止这次触发。
+
+## 用四位计数器检验上下限
+
+从仓库根目录运行，需要 sh、Icarus Verilog 和 vvp。
 
 ```sh
-cd project-extensions/fpga-triggered-scope
-sh run.sh
+sh project-extensions/fpga-triggered-scope/run.sh
 ```
 
-Icarus 仿真逐拍核对 128 个时钟。窗口设为 3 至 5 点时，3、5 点触发，2、6 点被过滤。4 位计数器的上下限都设为 15 点时，15 点触发，16 点因溢出被过滤。
-
-## 实现与文档
-
-- [查看核心源码 · pulse_width_trigger.sv](project-extensions/fpga-triggered-scope/pulse_width_trigger.sv)
-- [板卡采集工程](prj) · [采样与信号处理](rtl) · [板级设计](brd) · [仿真](tbn)
-- [接口、输入格式与示例](project-extensions/fpga-triggered-scope/IMPLEMENTATION.md) · [Red Pitaya FPGA 工程文档](README.upstream.md)
+结果为 `PASS: 128 clock checks for pulse-width trigger`。窗口为 3 至 5 时，3、5 点触发，2、6 点被过滤。窗口上下限均设为 15 时，15 点触发，16 点被溢出标志过滤。128 次检查均针对独立 RTL 模块，板上使用还需接入触发源选择器，并校准触发输出与采集写指针的拍数关系。
